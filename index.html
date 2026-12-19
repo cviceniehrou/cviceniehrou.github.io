@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cvičenie hrou</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, clear – a physio's home studio
+   IDEA: the exercise mat – you lay out your own session, then press play
+   PICTURE: the builder itself on top, then a big player with the playlist beside it
+   COLOUR and TYPE: wall white, brand orange #E95F14, sun yellow #F6B31B; Poppins
+   LAYOUT: header, builder band, player band, library band */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#1d1713);--card:light-dark(#fff,#2a211b);--ink:light-dark(#2b2b2b,#f4ece4);--mute:light-dark(#6f6760,#b6a99c);--line:light-dark(#ebe3da,#3a2e25);--or:#E95F14;--ye:#F6B31B;--orl:light-dark(#fde9dc,#47261a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{display:flex;align-items:center;gap:16px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--card)}
+header img{height:64px;width:auto}
+header nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+header nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500}
+header nav a.on{background:var(--orl);color:var(--or)}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0 0 6px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 14px}
+.sub{color:var(--mute);margin:0 0 22px}
+.lbl{font-weight:600;margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font:500 15px Poppins,sans-serif;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{border-color:var(--or);background:var(--or);color:#fff}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+.go{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px}
+.btn{border:0;background:var(--or);color:#fff;font:600 17px Poppins,sans-serif;padding:14px 28px;border-radius:999px;cursor:pointer;min-height:48px}
+.btn.ghost{background:var(--orl);color:var(--or)}
+.btn:disabled{opacity:.45;cursor:default}
+.sum{color:var(--mute)}
+.rem{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+.rem small{font-size:12px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.rem b{font-size:32px;font-weight:500;color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+@media(max-width:600px){.rem b{font-size:28px}}
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg,#faf7f3);display:grid;place-items:center;transition:background-color 1.9s ease-in-out .1s}
+#splash img{width:min(62vw,340px);height:auto;transform-origin:0 0;will-change:transform}
+#splash.fade{background-color:transparent}#splash.away{pointer-events:none}
+#splash.away img{transition:transform .8s cubic-bezier(.45,0,.15,1)}
+body.splashing header img{visibility:hidden}
+.iw{max-width:720px}.ihi{margin:0 0 18px}.ihi h1{margin:0}.ihi p{margin:4px 0 0;color:var(--mute)}
+.ic{display:grid;gap:16px}.ic .card{display:flex;flex-direction:column;gap:10px}.ic .card h2{margin:0}.ic .card p{margin:0}
+.ic .hero .row2{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px}.ic .hero .row2 a{color:#fff;font-weight:600}
+.ic .ow .btn{align-self:flex-start}
+#nLogo{display:flex}
+.bw{max-width:640px}.bh{margin-bottom:18px}
+.card.bcard{padding:0;overflow:hidden}
+.bstep{padding:18px clamp(16px,3vw,24px);border-bottom:1px solid var(--line)}
+.bl{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:12px}
+.bn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--orl);color:var(--or);font-size:14px;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid2 .chip{width:100%;padding:9px 8px;white-space:nowrap}
+.grid2 .chip:last-child:nth-child(odd){grid-column:1/-1}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg .chip{flex:1;border:0;background:transparent;padding:8px 6px;min-height:42px}
+.seg .chip[aria-pressed=true]{background:var(--or);color:#fff}
+.bgo{padding:18px clamp(16px,3vw,24px);display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:center}
+.bgo .btn{width:100%}.bgo .sum{font-size:14px}
+.sum b{color:var(--ink)}
+.player{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.stage{position:relative;aspect-ratio:16/9;background:#111;border-radius:18px;overflow:hidden}
+.stage video{width:100%;height:100%;display:block;background:#000}
+.ph{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;background:linear-gradient(135deg,#E95F14,#f08a2a 60%,#F6B31B)}
+.ph.show{display:flex}
+.ph .t{font-size:clamp(22px,3.4vw,40px);font-weight:700;line-height:1.1;text-wrap:balance;margin:6px 0}
+.ph .c{font-size:clamp(40px,8vw,88px);font-weight:700;line-height:1}
+.ph small{opacity:.9;font-size:14px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.seek{padding:16px 11px 8px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.trk{position:relative;height:8px;background:var(--line);border-radius:9px;transition:height .15s}
+.trk i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--or);border-radius:9px}
+.trk b{position:absolute;top:50%;left:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--or);border:3px solid var(--card);box-shadow:0 1px 4px #0004}
+.trk .m{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--bg);z-index:1}
+.trk .m.tr{top:0;bottom:0;width:2px;margin-left:-1px;opacity:.7}
+.trk b{z-index:2}
+.tip{position:absolute;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;line-height:1.25;padding:6px 10px;border-radius:8px;white-space:nowrap;max-width:min(260px,80vw);overflow:hidden;text-overflow:ellipsis;pointer-events:none;display:none;z-index:3}
+.seek.drag .tip{display:block}
+.seek.drag .trk{height:12px}.seek.drag .trk b{width:28px;height:28px;margin:-14px 0 0 -14px}
+.tms{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:0 2px}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,40px);background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
+.ov.show{opacity:1;pointer-events:auto}
+.ov button{width:60px;height:60px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#2b2b2b;font:600 15px Poppins,sans-serif;cursor:pointer;display:grid;place-items:center}
+.ov .big{width:78px;height:78px;background:var(--or);color:#fff}
+.ov .fs{position:absolute;right:12px;bottom:12px;width:48px;height:48px;border-radius:12px}
+.ov svg{width:26px;height:26px;fill:currentColor}
+.obar{position:absolute;left:14px;right:74px;bottom:14px;display:none}
+.stage.max .obar,.stage:fullscreen .obar,.stage:-webkit-full-screen .obar{display:block}
+.obar .seek{padding:14px 11px 6px}.obar .trk{background:rgba(255,255,255,.35)}.obar .tms{color:#fff;font-size:13px}
+.stage.max{position:fixed;inset:0;z-index:50;border-radius:0;aspect-ratio:auto;width:100vw;height:100dvh;background:#000}
+.stage.max video{object-fit:contain}
+html.maxing,html.maxing body{background:#000}
+.stage.max.rot{inset:auto;top:50%;left:50%;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
+.stage:fullscreen{border-radius:0;aspect-ratio:auto}
+.now{margin-top:10px}
+.now .n{font-size:22px;font-weight:600;line-height:1.2}
+.now .g{color:var(--mute)}
+ol.pl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;max-height:520px;overflow:auto}
+ol.pl li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+ol.pl li:last-child{border-bottom:0}
+ol.pl li .k{color:var(--mute);font-size:13px;text-align:right}
+ol.pl li .x{font-size:15px;line-height:1.3}
+ol.pl li .x em{display:block;font-style:normal;color:var(--mute);font-size:13px}
+ol.pl li.tr .x{color:var(--mute);font-size:14px}
+ol.pl li.on{background:var(--orl)}
+ol.pl li.done{opacity:.5}
+.tm{white-space:nowrap;font-size:13px;color:var(--mute)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.ex .h{display:flex;gap:10px;align-items:baseline}
+.ex .no{color:var(--or);font-weight:700}
+.ex .nm{font-weight:600;line-height:1.25}
+.ex .gl{color:var(--mute);font-size:14px}
+.ex .ft{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--orl);color:var(--or)}
+.tag.p{background:light-dark(#fff3d3,#3d3215);color:light-dark(#8a6100,#f6c95a)}
+.play{margin-left:auto;border:0;background:none;color:var(--or);font:600 14px Poppins,sans-serif;cursor:pointer;min-height:36px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.empty{padding:40px;text-align:center;color:var(--mute);background:var(--card);border-radius:18px;border:1px dashed var(--line)}
+.hide{display:none!important}
+.today{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,28px)}
+.resume{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff4ec;border:1px solid #f6c9a8;border-radius:14px;padding:14px 18px;margin-bottom:22px}.resume b{color:#E95F14}.resume .x{flex:1;min-width:200px}
+.hero{background:linear-gradient(135deg,#E95F14,#f08a2a 65%,#F6B31B);color:#fff;border:0;display:flex;flex-direction:column;gap:10px}
+.hero .k{font-size:14px;opacity:.92;font-weight:500}
+.hero h1,.hero h2{color:#fff;margin:0}
+.hero .meta{display:flex;gap:16px;flex-wrap:wrap;font-weight:500}
+.hero .btn{background:#fff;color:var(--or);align-self:flex-start;margin-top:auto}
+.hero ul{margin:4px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:var(--orl);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:clamp(26px,3.4vw,34px);line-height:1.1;color:var(--or)}
+.stat span{font-size:14px;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px;text-align:center;font-size:12px;color:var(--mute)}
+.week i{display:block;margin:4px auto 0;width:28px;height:28px;border-radius:50%;border:2px solid var(--line)}
+.week i.on{background:var(--or);border-color:var(--or)}
+.week i.td{border-color:var(--or)}
+.plan{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.plan li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;background:var(--card)}
+.plan li b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.plan li.ok{background:var(--orl);border-color:transparent}
+.plan li.ok b{color:var(--or)}
+.plan li.nx{border:2px solid var(--or)}
+.plan .st{display:flex;align-items:center;gap:6px}.plan .st svg{width:16px;height:16px;flex:none;fill:currentColor}
+.plan li.ok .st{color:var(--or);font-weight:600}
+.plan li.lk{background:light-dark(#ecebe8,#2f2823);border-color:transparent;color:var(--mute)}
+.plan li.lk b{color:var(--mute)}.plan li.lk .st svg{opacity:.75}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{background:none;border:0;color:var(--or);font:600 15px Poppins,sans-serif;cursor:pointer;padding:10px 0;min-height:44px}
+.quiz{max-width:720px}
+.qstep{font-size:14px;color:var(--mute);margin-bottom:6px}
+.qbar{height:6px;background:var(--line);border-radius:6px;margin-bottom:22px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--or);transition:width .3s}
+.opts{display:grid;gap:10px;margin:18px 0 26px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 18px;font:500 17px Poppins,sans-serif;cursor:pointer;min-height:56px}
+.opt small{font-size:14px;color:var(--mute);font-weight:400}
+.opt[aria-pressed=true]{border-color:var(--or);background:var(--orl)}
+.warn{font-size:14px;color:var(--mute);border-left:3px solid var(--ye);padding:6px 12px;margin:0 0 20px}
+.done-h{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.done-h .ck{width:84px;height:84px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-size:44px;font-weight:700}
+.snd{font-size:14px}
+@media(max-width:900px){.player,.today{grid-template-columns:minmax(0,1fr)}ol.pl{max-height:360px}}
+@media(max-width:600px){.grid2 .chip,.seg .chip{font-size:14px}header img{height:46px}header nav a{padding:8px 10px;font-size:14px}#bGo{width:100%}.ctl .btn{padding:12px 18px}}
+@media(prefers-reduced-motion:reduce){.ov,.trk{transition:none}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><img src="logo.png" alt=""></div>
+<header>
+  <a href="#uvod" id="nLogo" aria-label="Úvod"><img src="logo.png" alt="Cvičenie hrou"></a>
+  <nav><a href="#domov" id="n0">Môj plán</a><a href="#cvicenie" id="n1">Vlastné cvičenie</a></nav>
+</header>
+
+<main>
+<section class="band" id="vIntro"><div class="wrap iw"><div id="resI"></div><div id="intro"></div></div></section>
+<section class="band hide" id="vHome"><div class="wrap"><div id="resH"></div><div id="home"></div></div></section>
+
+<section class="band hide" id="vQuiz"><div class="wrap quiz" id="quiz"></div></section>
+
+<section class="band hide" id="vDone"><div class="wrap" id="donev"></div></section>
+<section class="band hide" id="vBuild"><div class="wrap bw">
+  <div id="resB"></div>
+  <h1 class="bh">Vlastné cvičenie</h1>
+  <div class="card bcard">
+   <div class="bstep"><div class="bl"><span class="bn">1</span>Čo chceš posilniť?</div><div class="chips grid2" id="cArea"></div></div>
+   <div class="bstep"><div class="bl"><span class="bn">2</span>Koľko máš času?</div><div class="seg" id="cTime"></div></div>
+   <div class="bstep"><div class="bl"><span class="bn">3</span>Videá</div><div class="seg" id="cVer"></div></div>
+   <div class="bgo"><button class="btn" id="bGo">Spustiť cvičenie</button><div class="sum" id="sum"></div></div>
+  </div>
+</div></section>
+
+<section class="band hide" id="vPlay"><div class="wrap">
+  <div class="player">
+    <div>
+      <div class="stage">
+        <video id="vid" playsinline preload="auto"></video>
+        <div class="ph" id="ph"><small id="phTop"></small><div class="t" id="phT"></div><div class="c" id="phC"></div><small id="phB"></small></div>
+        <div class="ov" id="ov">
+          <button id="oBack" aria-label="10 sekúnd späť">−10</button>
+          <button class="big" id="oPlay" aria-label="Pauza"></button>
+          <button id="oFwd" aria-label="10 sekúnd dopredu">+10</button>
+          <button class="fs" id="oFs" aria-label="Zväčšiť na celú obrazovku"></button>
+          <div class="obar" id="obar"></div>
+        </div>
+      </div>
+      <div class="seek" id="seek" role="slider" aria-label="Posun v cvičení" tabindex="0"><div class="trk" id="trk"><i id="prog"></i><span id="marks"></span><b id="knob"></b><span class="tip" id="tip"></span></div></div>
+      <div class="tms" id="tms"><span id="tNow">0:00</span><span id="tTot">0:00</span></div>
+      <div class="ctl">
+        <button class="btn ghost" id="bPrev" aria-label="Predchádzajúci">◀</button>
+        <button class="btn" id="bPlay">Pauza</button>
+        <button class="btn ghost" id="bNext" aria-label="Ďalší">▶</button>
+        <div class="rem" id="remBox"><small>zostáva</small><b id="left"></b></div>
+      </div>
+      <div class="now"><div class="n" id="nowN"></div><div class="g" id="nowG"></div></div>
+      <div class="ctl"><button class="btn ghost" id="bBack">Ukončiť tréning</button><button class="lnk snd" id="bSnd"></button></div>
+    </div>
+    <ol class="pl" id="pl"></ol>
+  </div>
+  <p class="note">Skúšobná verzia appky.</p>
+</div></section>
+
+<section class="band hide" id="vLib"><div class="wrap">
+  <h2>Knižnica cvikov</h2>
+  <div class="chips" id="lArea" style="margin-bottom:10px"></div>
+  <div class="chips" id="lPos" style="margin-bottom:18px"></div>
+  <div class="lib" id="lib"></div>
+</div></section>
+</main>
+
+<script>
+{
+const EX=[{"id": 1, "n": "Posilnenie medzilopatkových svalov", "p": "V stoji", "g": "Posilnenie medzilopatkových svalov a rozhýbanie hrudnej chrbtice", "d": [55, 36], "v": [true, true]}, {"id": 2, "n": "Tlačenie spodnej dlane do hornej", "p": "V stoji", "g": "Posilnenie ramenného pletenca", "d": [85, 60], "v": [true, true]}, {"id": 3, "n": "Ruky za telom, dlane čo najďalej od tela", "p": "V stoji", "g": "Posilnenie medzilopatkových svalov a tricepsu, strečing prsných svalov", "d": [49, 37], "v": [true, true]}, {"id": 4, "n": "Krúženie rukami v upažení", "p": "V stoji", "g": "Spevnenie ramien", "d": [32, 26], "v": [true, true]}, {"id": 5, "n": "Zapaženie cez upaženie", "p": "V stoji", "g": "Spevnenie ramien a medzilopatkových svalov, strečing prsných svalov", "d": [65, 48], "v": [true, true]}, {"id": 6, "n": "Spevnenie chrbta v upažení pokrčmo", "p": "V stoji", "g": "Spevnenie a rozhýbanie hrudnej časti chrbtice", "d": [53, 37], "v": [true, true]}, {"id": 7, "n": "Striedavá pohyblivosť ramien", "p": "V stoji", "g": "Spevnenie ramenných pletencov", "d": [66, null], "v": [true, false]}, {"id": 8, "n": "Striedavá rotácia ramenných kĺbov v upažení", "p": "V stoji", "g": "Spevnenie ramenného pletenca", "d": [54, 39], "v": [true, true]}, {"id": 9, "n": "Rotácia v ramenných kĺboch v upažení pokrčmo", "p": "V stoji", "g": "Spevnenie ramenného pletenca", "d": [62, 48], "v": [true, true]}, {"id": 10, "n": "Rotácia trupu v predpažení", "p": "V stoji", "g": "Spevnenie rotátorov trupu", "d": [58, 36], "v": [true, true]}, {"id": 11, "n": "Koleno k čelu s vyhrbením chrbtice", "p": "Vzpor kľačmo", "g": "Spevnenie spodnej chrbtice, sedacích a stehenných svalov", "d": [100, 74], "v": [true, true]}, {"id": 12, "n": "Striedavé zdvíhanie dlaní z podložky", "p": "Vzpor kľačmo", "g": "Posilnenie trupu a ramien", "d": [62, 34], "v": [true, true]}, {"id": 13, "n": "Dvíhanie kolien", "p": "Vzpor kľačmo", "g": "Posilnenie predných stehien, ramien a brucha", "d": [55, 38], "v": [true, true]}, {"id": 14, "n": "Dvíhanie oporného kolena", "p": "Podpor kľačmo", "g": "Spevnenie predného stehna, brucha a ramien", "d": [107, 69], "v": [true, true]}, {"id": 15, "n": "Striedavé vystieranie kolien", "p": "Podpor kľačmo", "g": "Spevnenie predných stehien, brucha a ramien", "d": [58, 38], "v": [true, true]}, {"id": 16, "n": "Zdvíhanie vystretých končatín do kríža", "p": "Vzpor kľačmo", "g": "Rovnováhový cvik, spevnenie trupu", "d": [95, null], "v": [true, false]}, {"id": 17, "n": "Prenos hmotnosti trupu nad predlaktia", "p": "Podpor kľačmo", "g": "Spevnenie ramien a brucha", "d": [77, 42], "v": [true, true]}, {"id": 18, "n": "Striedavé upažovanie", "p": "Podpor kľačmo", "g": "Posilnenie brušného a ramenného svalstva", "d": [61, 41], "v": [true, true]}, {"id": 19, "n": "Zapažovanie", "p": "Ľah na bruchu", "g": "Posilnenie chrbtových svalov", "d": [73, null], "v": [true, false]}, {"id": 20, "n": "Dvíhanie lakťov", "p": "Ľah na bruchu", "g": "Posilnenie hrudnej časti chrbtice", "d": [50, 45], "v": [true, true]}, {"id": 21, "n": "Striedanie dlaní hlava – zadok", "p": "Ľah na bruchu", "g": "Spevnenie ramien a hrudnej časti chrbtice", "d": [49, 34], "v": [true, true]}, {"id": 22, "n": "Striedavé vzpažovanie", "p": "Ľah na bruchu", "g": "Posilnenie trupu a ramenných kĺbov", "d": [82, 60], "v": [true, true]}, {"id": 23, "n": "Zatláčanie hlavou do dlaní", "p": "Ľah na bruchu", "g": "Spevnenie krčnej a hrudnej časti chrbtice", "d": [58, 44], "v": [true, true]}, {"id": 24, "n": "Striedavé dvíhanie lakťov s čelom", "p": "Ľah na bruchu", "g": "Posilnenie medzilopatkových svalov a rotátorov trupu", "d": [56, 41], "v": [true, true]}, {"id": 25, "n": "Dvíhanie lakťov (medzilopatkové svaly)", "p": "Ľah na bruchu", "g": "Posilnenie medzilopatkových svalov", "d": [55, 42], "v": [true, true]}, {"id": 26, "n": "Dvíhanie predlaktí", "p": "Ľah na bruchu", "g": "Posilnenie rotátorovej manžety", "d": [59, 42], "v": [true, true]}, {"id": 27, "n": "Dvojsekundová zmena polohy ramien", "p": "Ľah na bruchu", "g": "Posilnenie trupu a ramenného pletenca", "d": [75, 54], "v": [true, true]}, {"id": 28, "n": "Dvíhanie ruky s nohou do kríža", "p": "Ľah na bruchu", "g": "Posilnenie trupu", "d": [54, 39], "v": [true, true]}, {"id": 29, "n": "Dvíhanie nôh", "p": "Ľah na bruchu", "g": "Posilnenie krížov, zadku a zadných stehien", "d": [49, 39], "v": [true, true]}, {"id": 30, "n": "Kraulové nohy", "p": "Ľah na bruchu", "g": "Spevnenie zadku a zadných stehien", "d": [25, 17], "v": [true, true]}, {"id": 31, "n": "Členky tlačia do seba", "p": "Ľah na bruchu", "g": "Posilnenie sedacích svalov, zadných a vnútorných stehien", "d": [58, 43], "v": [true, true]}, {"id": 32, "n": "Vystieranie a dvíhanie nôh", "p": "Ľah na bruchu", "g": "Posilnenie krížov, zadku, predných a zadných stehien", "d": [56, 45], "v": [true, true]}, {"id": 33, "n": "Unoženie veľkým oblúkom", "p": "Ľah na bruchu", "g": "Posilnenie sedacích svalov a vonkajšieho stehna", "d": [84, 55], "v": [true, true]}, {"id": 34, "n": "Päta k stropu", "p": "Ľah na bruchu", "g": "Posilnenie sedacích svalov a zadného stehna", "d": [66, 46], "v": [true, true]}, {"id": 35, "n": "Ruky k pätám", "p": "Ľah na bruchu", "g": "Posilnenie rotátorov trupu", "d": [67, 43], "v": [true, true]}, {"id": 36, "n": "Motýlkárske ruky", "p": "Ľah na bruchu", "g": "Posilnenie medzilopatkových svalov a ramien", "d": [59, 45], "v": [true, true]}, {"id": 37, "n": "Dvíhanie vystretých paží", "p": "Ľah na bruchu", "g": "Posilnenie hrudnej a krčnej chrbtice a ramien", "d": [55, 44], "v": [true, true]}, {"id": 38, "n": "Ruky, hlava, nohy hore", "p": "Ľah na bruchu", "g": "Spevnenie ramien, trupu a zadných stehien", "d": [60, 41], "v": [true, true]}, {"id": 39, "n": "Krúženie dolnou končatinou", "p": "Ľah na bruchu", "g": "Spevnenie drieku, sedacích a stehenných svalov", "d": [65, 55], "v": [true, true]}, {"id": 40, "n": "Prenáška hmotnosti z kolien na dlane", "p": "Vzpor kľačmo", "g": "Posilnenie horných končatín, ramien a brucha", "d": [55, 35], "v": [true, true]}, {"id": 41, "n": "Balans na kolene a dlani", "p": "Vzpor kľačmo", "g": "Zlepšenie koordinácie a stabilizačného systému tela", "d": [41, 25], "v": [true, true]}, {"id": 42, "n": "Súčasné upaženie a unoženie", "p": "Vzpor kľačmo", "g": "Zlepšenie koordinácie a stabilizačného systému tela", "d": [64, null], "v": [true, false]}, {"id": 43, "n": "Vystieranie chrbtice so vzpažením", "p": "Sed na pätách", "g": "Posilnenie chrbtového a ramenného svalstva", "d": [66, 46], "v": [true, true]}, {"id": 44, "n": "Rotácia trupu s predpažením", "p": "Sed na pätách", "g": "Posilnenie rotátorov trupu (vonkajší šikmý sval brucha a hlboké svaly chrbta)", "d": [98, 71], "v": [true, true]}, {"id": 45, "n": "Zapaženie", "p": "Sed na pätách", "g": "Posilnenie hornej časti chrbtice a ramien", "d": [50, 39], "v": [true, true]}, {"id": 46, "n": "Veslovanie", "p": "V sede", "g": "Posilnenie chrbtového, medzilopatkového a ramenného svalstva", "d": [71, 41], "v": [true, true]}, {"id": 47, "n": "Zatláčanie dlaní do podložky", "p": "V sede", "g": "Posilnenie tricepsov a ramien", "d": [53, 38], "v": [true, true]}, {"id": 48, "n": "Zatláčanie dlaní s vystretým chrbtom", "p": "V sede", "g": "Posilnenie tricepsov, ramien a chrbtového svalstva", "d": [22, null], "v": [true, false]}, {"id": 49, "n": "Malíčky k bedru", "p": "Ľah na chrbte", "g": "Posilnenie šikmých brušných svalov", "d": [71, 39], "v": [true, true]}, {"id": 50, "n": "Kolená k brade", "p": "Ľah na chrbte", "g": "Posilnenie priamych brušných svalov", "d": [66, 43], "v": [true, true]}, {"id": 51, "n": "Vystieranie kolien a lakťov", "p": "Ľah na chrbte", "g": "Posilnenie spodného brucha a predných stehien", "d": [59, 39], "v": [true, true]}, {"id": 52, "n": "Lakte ku kolenám", "p": "Ľah na chrbte", "g": "Posilnenie brušného svalstva", "d": [52, 32], "v": [true, true]}, {"id": 53, "n": "Lakte ku kolenám striedavo", "p": "Ľah na chrbte", "g": "Posilnenie šikmých brušných svalov", "d": [50, 32], "v": [true, true]}, {"id": 54, "n": "Stovka", "p": "Ľah na chrbte", "g": "Posilnenie brušných svalov", "d": [58, 47], "v": [true, true]}, {"id": 55, "n": "Stovka s vystretou nohou", "p": "Ľah na chrbte", "g": "Posilnenie brušných svalov, predného stehna a svalov krku", "d": [63, 56], "v": [true, true]}, {"id": 56, "n": "Bicyklovanie", "p": "Ľah na chrbte", "g": "Posilnenie brušného svalstva a predných stehien", "d": [51, 34], "v": [true, true]}, {"id": 57, "n": "Dočahovanie špičky", "p": "Ľah na chrbte", "g": "Posilnenie šikmého brušného svalstva", "d": [73, 44], "v": [true, true]}, {"id": 58, "n": "Dlhá páka na brucho", "p": "Ľah na chrbte", "g": "Posilnenie brušných svalov a svalov krku", "d": [69, 51], "v": [true, true]}, {"id": 59, "n": "Kolená tlačia do dlaní", "p": "Ľah na chrbte", "g": "Posilnenie predných stehien a brucha", "d": [63, 37], "v": [true, true]}, {"id": 60, "n": "Striedavé predpaženie a prednoženie", "p": "Ľah na chrbte", "g": "Posilnenie predného stehna, ramena a brucha", "d": [59, 50], "v": [true, true]}, {"id": 61, "n": "Striedavé predpaženie a prednoženie so zdvihnutím zadku", "p": "Ľah na chrbte", "g": "Posilnenie zadného aj predného stehna, brucha a ramena", "d": [80, 64], "v": [true, true]}, {"id": 62, "n": "Krúženie kolenami", "p": "Ľah na chrbte", "g": "Posilnenie brušného svalstva", "d": [83, 55], "v": [true, true]}, {"id": 63, "n": "Do kríža lakeť ku kolenu", "p": "Ľah na chrbte", "g": "Posilnenie brušných svalov", "d": [69, 41], "v": [true, true]}, {"id": 64, "n": "Sánkar", "p": "Ľah na chrbte", "g": "Posilnenie brušných svalov", "d": [50, 36], "v": [true, true]}, {"id": 65, "n": "Dvíhanie trupu", "p": "Ľah na chrbte", "g": "Posilnenie sedacích svalov a svalov spodného chrbta", "d": [61, 38], "v": [true, true]}, {"id": 66, "n": "Dvíhanie trupu s vystretím kolena", "p": "Ľah na chrbte", "g": "Posilnenie sedacích svalov, svalov trupu a jemné precvičenie brušných svalov", "d": [74, null], "v": [true, false]}];
+const AREAS=[
+ ['ramena','Ramená',/ramen|manžet|horných končatín|tricep/i],
+ ['chrbat','Horný chrbát',/medzilopatk|hrudn|chrbtov|hornej časti chrbtice/i],
+ ['krk','Krk',/krčn|krku/i],
+ ['krize','Kríže a driek',/krížov|spodnej chrbtice|spodného chrbta|driek/i],
+ ['trup','Brucho a trup',/trup|bruch|brušn|rovnováh|stabiliz|koordin/i],
+ ['nohy','Zadok a stehná',/sedac|zadk|stehn/i],
+ ['vsetko','Celé telo',/./]];
+const POS={'V stoji':0,'Vzpor kľačmo':1,'Podpor kľačmo':1,'Ľah na bruchu':2,'Sed na pätách':3,'V sede':4,'Ľah na chrbte':5};
+const PNAME=['V stoji','Na kolenách a dlaniach','Ľah na bruchu','Sed na pätách','V sede','Ľah na chrbte'];
+// order of positions in a workout, and what each "can't do" answer removes
+const ORDER=[0,3,1,2,4,5];
+const NOPOS={brucho:[2],chrbat:[5],sed:[3,4],kolena:[1,3]};
+const GO=['Postav sa','Prejdi na kolená a dlane','Ľahni si na brucho','Sadni si na päty','Sadni si','Ľahni si na chrbát'];
+function noPos(){try{return (P.prof&&P.prof.noPos||[]).flatMap(k=>NOPOS[k]||[])}catch(e){return[]}}
+// shortest chain of recorded transitions between two positions, avoiding excluded ones
+function trPath(a,b,ex){const q=[[a]],seen=new Set([a]);while(q.length){const r=q.shift(),x=r[r.length-1];if(x===b)return r.slice(1).map((y,i)=>r[i]+'-'+y);
+ Object.keys(TR).forEach(k=>{const [f,t]=k.split('-').map(Number);if(f===x&&!seen.has(t)&&(t===b||!ex.includes(t))){seen.add(t);q.push(r.concat(t))}})}return null}
+const TR={'0-1':['P1','Prechod zo stoja na dlane a kolená',11],'1-2':['P2','Prechod do ľahu na bruchu',7],'2-1':['P3','Prechod z ľahu na kolená a dlane',7],'0-3':['P4','Prechod zo stoja do sedu na pätách',11],'1-4':['P5','Prechod z kolien a dlaní do sedu',7],'4-1':['P6','Prechod zo sedu na kolená a dlane',6]};
+// prone exercises also train the lower back, except these ids
+const KRIZE_NIE=[];
+const HAVE=new Set(["P1", "P2", "P3", "P4", "P5", "P6"]);
+EX.forEach(e=>{e.pos=POS[e.p];e.areas=AREAS.filter(a=>a[0]!=='vsetko'&&a[2].test(e.g)).map(a=>a[0]);if(e.pos===2&&!KRIZE_NIE.includes(e.id)&&!e.areas.includes('krize'))e.areas.push('krize');if(e.v[0])HAVE.add(String(e.id));if(e.v[1])HAVE.add(e.id+'b')});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let st={area:'ramena',time:15,ver:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem('ch-st')||'{}'))}catch(e){}
+function chips(el,list,key){el.innerHTML=list.map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${String(st[key])===String(v)}">${esc(t)}</button>`).join('');
+ el.onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;st[key]=isNaN(b.dataset.v)?b.dataset.v:+b.dataset.v;try{localStorage.setItem('ch-st',JSON.stringify(st))}catch(e){}chips(el,list,key);plan()}}
+chips($('cArea'),AREAS.map(a=>[a[0],a[1]]),'area');
+chips($('cTime'),[[10,'10 min'],[15,'15 min'],[20,'20 min'],[30,'30 min']],'time');
+chips($('cVer'),[[0,'S vysvetlením'],[1,'Bez vysvetlenia']],'ver');
+
+function dur(e,ver){return e.d[ver]??e.d[0]}
+function key(e,ver){return ver===1&&e.d[1]!=null?e.id+'b':String(e.id)}
+let PL=[];
+function compose(areas,target,ver,offset,ex){ex=ex||[];
+ const pick=EX.filter(e=>!ex.includes(e.pos)&&(areas.includes('vsetko')||e.areas.some(a=>areas.includes(a))));
+ if(!pick.length)return[];
+ const base=ORDER.map(p=>{const a=pick.filter(e=>e.pos===p).sort((x,y)=>x.id-y.id);const r=a.length?offset%a.length:0;return a.slice(r).concat(a.slice(0,r))});
+ let chosen=[],t=0,round=1,pools=base.map(a=>a.slice()),i=0;
+ while(t<target*0.95){
+  if(!pools.some(p=>p.length)){if(round>=2||t>=target*0.8)break;round++;pools=base.map(a=>a.slice())}
+  const p=pools[i%ORDER.length];i++;if(!p.length)continue;const e=p.shift();chosen.push({e,round});t+=dur(e,ver)+5}
+ chosen.sort((a,b)=>a.round-b.round||ORDER.indexOf(a.e.pos)-ORDER.indexOf(b.e.pos)||a.e.id-b.e.id);
+ const out=[];let pos=chosen.length?chosen[0].e.pos:0;
+ chosen.forEach(({e,round})=>{
+  if(e.pos!==pos){
+   const path=trPath(pos,e.pos,ex);
+   if(path)path.forEach(k=>{const tr=TR[k];out.push({tr:1,k:tr[0],n:tr[1],g:'Zmena polohy',d:tr[2]})});
+   else out.push({tr:1,k:null,n:GO[e.pos],g:'Zmena polohy',d:6});
+   pos=e.pos}
+  out.push({k:key(e,ver),n:e.n+(round>1?' · 2. séria':''),g:e.g,d:dur(e,ver),id:e.id,p:PNAME[e.pos]})});
+ return out}
+function build(){return compose([st.area],st.time*60,st.ver,0,noPos())}
+function plan(){PL=build();const tot=PL.reduce((s,x)=>s+x.d,0),n=PL.filter(x=>!x.tr).length,ready=PL.filter(x=>HAVE.has(x.k)).length;
+ const cv=n===1?'cvik':n<5?'cviky':'cvikov';const short=tot<st.time*60*0.8?`<br>Na ${st.time} min zatiaľ nie je dosť cvikov.`:'';
+ const ex=noPos(),exn=[...new Set(ex)].filter(x=>EX.some(e=>e.pos===x)).map(x=>PNAME[x].toLowerCase());
+ $('sum').innerHTML=n?`<b>${n} ${cv}</b> · približne <b>${Math.max(1,Math.round(tot/60))} min</b>${short}${exn.length?`<br>Bez polôh: ${exn.join(', ')} (podľa dotazníka)`:''}`:'Na túto oblasť zatiaľ nie sú cviky.';
+ $('bGo').disabled=!n}
+plan();
+
+// player
+const vid=$('vid');let cur=0,paused=false,timer=null,phLeft=0,restLeft=0,META=null,recorded=false,FROM='cvicenie';
+function list(){$('pl').innerHTML=PL.map((x,i)=>`<li data-i="${i}" class="${x.tr?'tr ':''}${i===cur?'on':''}${i<cur?' done':''}"><span class="k">${x.tr?'↪':PL.slice(0,i+1).filter(y=>!y.tr).length}</span><span class="x">${esc(x.n)}${x.tr?'':`<em>${esc(x.p)}</em>`}</span><span class="tm">${fmt(x.d)}</span></li>`).join('');
+ const ul=$('pl'),on=ul.querySelector('.on');if(on&&ul.scrollHeight>ul.clientHeight){const t=on.offsetTop-ul.offsetTop;if(t<ul.scrollTop||t+on.offsetHeight>ul.scrollTop+ul.clientHeight)ul.scrollTop=Math.max(0,t-ul.clientHeight/2+on.offsetHeight/2)}}
+$('pl').onclick=ev=>{const li=ev.target.closest('li');if(li)go(+li.dataset.i)};
+function stopT(){clearInterval(timer);timer=null}
+const TOT=()=>PL.reduce((s,x)=>s+x.d,0);
+const before=i=>PL.slice(0,i).reduce((s,x)=>s+x.d,0);
+let drag=false,resting=false,done=false;
+function elapsed(){if(done)return TOT();const x=PL[cur];if(!x)return 0;if(resting)return before(cur+1);
+ const off=HAVE.has(x.k)?Math.min(vid.currentTime||0,x.d):x.d-phLeft;return before(cur)+off}
+function marks(){const T=TOT()||1;let acc=0,h='';PL.forEach((x,i)=>{if(i>0)h+=`<span class="m${x.tr?' tr':''}" style="left:${acc/T*100}%"></span>`;acc+=x.d});$('marks').innerHTML=h}
+function itemAt(t){let acc=0;for(let i=0;i<PL.length;i++){if(t<acc+PL[i].d)return i;acc+=PL[i].d}return PL.length-1}
+function paint(t){const T=TOT()||1,p=Math.max(0,Math.min(1,t/T))*100;$('prog').style.width=p+'%';$('knob').style.left=p+'%';
+ if(drag){const i=itemAt(t),x=PL[i],n=PL.slice(0,i+1).filter(y=>!y.tr).length;$('tip').textContent=(x.tr?'Prechod: ':n+'. ')+x.n+' · '+fmt(t);$('tip').style.left=Math.max(12,Math.min(88,p))+'%'}$('tNow').textContent=fmt(t);$('tTot').textContent=fmt(T);$('seek').setAttribute('aria-valuenow',Math.round(t))}
+function left(){if(drag)return;const t=elapsed();$('left').textContent=done?'0:00':fmt(TOT()-t);paint(t)}
+function seekTo(t){const T=TOT();t=Math.max(0,Math.min(T-0.5,t));let i=0,acc=0;while(i<PL.length-1&&acc+PL[i].d<=t){acc+=PL[i].d;i++}
+ const off=t-acc,x=PL[i];done=false;
+ if(i===cur&&!resting&&HAVE.has(x.k)&&vid.src){$('ph').classList.remove('show');vid.currentTime=Math.min(off,(vid.duration||x.d)-0.3);if(!paused)vid.play().catch(()=>{});left();return}
+ go(i,off)}
+function go(i,off=0){stopT();resting=false;done=false;if(i<0)i=0;if(i>=PL.length){finish();return}cur=i;const x=PL[i];list();
+ $('nowN').textContent=x.n;$('nowG').textContent=x.tr?'Zmena polohy':x.g;
+ if(HAVE.has(x.k)){$('ph').classList.remove('show');vid.src='v/'+x.k+'.mp4';vid.onloadedmetadata=()=>{if(off>0)vid.currentTime=Math.min(off,vid.duration-0.3)};if(!paused)vid.play().catch(()=>{paused=true;btn()})}
+ else{vid.pause();vid.removeAttribute('src');vid.load();phLeft=Math.max(1,Math.round(x.d-off));showPh(x.tr?'Zmena polohy':'Cvik','Video sa sem nahrá neskôr');tick()}
+ btn();left()}
+function showPh(top,b){const x=PL[cur];$('phTop').textContent=top;$('phT').textContent=x.n;$('phB').textContent=b;$('phC').textContent=fmt(phLeft);$('ph').classList.add('show')}
+function tick(){stopT();timer=setInterval(()=>{if(paused)return;phLeft--;$('phC').textContent=fmt(phLeft);left();if(phLeft<=0){stopT();next()}},1000)}
+function next(){const n=PL[cur+1];if(!n){finish();return}
+ // short rest card before each exercise
+ if(n.tr){go(cur+1);return}
+ vid.pause();resting=true;left();restLeft=5;$('ph').classList.add('show');$('phTop').textContent='Priprav sa · ďalší cvik';$('phT').textContent=n.n;$('phB').textContent=n.p;$('phC').textContent=restLeft;
+ stopT();timer=setInterval(()=>{if(paused)return;restLeft--;$('phC').textContent=restLeft;if(restLeft<=0){stopT();go(cur+1)}},1000)}
+function finish(){stopT();dropRes();done=true;resting=false;setTimeout(()=>{if(done&&!recorded)complete()},1500);vid.pause();$('ph').classList.add('show');$('phTop').textContent='Hotovo';$('phT').textContent='Výborne, cvičenie je za tebou!';$('phC').textContent='✓';$('phB').textContent='Daj si pohár vody a chvíľu oddychuj.';paint(TOT());$('left').textContent=''}
+vid.onended=()=>next();vid.ontimeupdate=left;
+const IC={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',max:'<svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg>',min:'<svg viewBox="0 0 24 24"><path d="M8 4h2v6H4V8h4zm6 0h2v4h4v2h-6zM4 14h6v6H8v-4H4zm10 0h6v2h-4v4h-2z"/></svg>'};
+function btn(){$('bPlay').textContent=paused?'Pokračovať':'Pauza';$('oPlay').innerHTML=paused?IC.play:IC.pause;$('oPlay').setAttribute('aria-label',paused?'Pokračovať':'Pauza')}
+function togglePlay(){paused=!paused;if(HAVE.has(PL[cur]?.k)&&!$('ph').classList.contains('show')){paused?vid.pause():vid.play().catch(()=>{})}btn();showOv()}
+$('bPlay').onclick=togglePlay;$('oPlay').onclick=e=>{e.stopPropagation();togglePlay()};
+$('oBack').onclick=e=>{e.stopPropagation();seekTo(elapsed()-10);showOv()};
+$('oFwd').onclick=e=>{e.stopPropagation();seekTo(elapsed()+10);showOv()};
+const stage=document.querySelector('.stage');let ovT=null;
+function showOv(){$('ov').classList.add('show');clearTimeout(ovT);if(!paused)ovT=setTimeout(()=>$('ov').classList.remove('show'),3000)}
+stage.addEventListener('click',e=>{if(e.target.closest('.ov button')||e.target.closest('.obar'))return;if($('ov').classList.contains('show')&&e.target===$('ov')){$('ov').classList.remove('show');return}showOv()});
+const isMax=()=>stage.classList.contains('max')||document.fullscreenElement===stage||document.webkitFullscreenElement===stage;
+function fsIcon(){try{placeSeek()}catch(_){}$('oFs').innerHTML=isMax()?IC.min:IC.max;$('oFs').setAttribute('aria-label',isMax()?'Zmenšiť':'Zväčšiť na celú obrazovku')}
+$('oFs').onclick=async e=>{e.stopPropagation();
+ if(stage.classList.contains('max')){stage.classList.remove('max','rot');rotFit();document.body.style.overflow=''}
+ else if(document.fullscreenElement||document.webkitFullscreenElement){try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){}}
+ else{let ok=false;const f=stage.requestFullscreen||stage.webkitRequestFullscreen;if(f){try{await f.call(stage);ok=true;try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}catch(_){}}
+  if(!ok){stage.classList.add('max');rotFit();document.body.style.overflow='hidden'}}
+ setTimeout(fsIcon,150);showOv()};
+document.addEventListener('fullscreenchange',fsIcon);document.addEventListener('webkitfullscreenchange',fsIcon);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('max')){stage.classList.remove('max','rot');rotFit();document.body.style.overflow='';fsIcon()}});
+fsIcon();
+// scrubbing on the orange bar
+const sk=$('seek');const tAt=e=>{const r=sk.querySelector('.trk').getBoundingClientRect(),rot=stage.classList.contains('rot')&&stage.contains(sk);return Math.max(0,Math.min(1,rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width))*TOT()};
+// in the enlarged video the orange bar moves onto the video
+const skHome=sk.parentNode,tmsEl=$('tms');
+function placeSeek(){const big=stage.classList.contains('max')||(document.fullscreenElement||document.webkitFullscreenElement)===stage;
+ if(big&&!$('obar').contains(sk)){$('obar').append(sk,tmsEl)}else if(!big&&$('obar').contains(sk)){skHome.insertBefore(tmsEl,stage.nextSibling);skHome.insertBefore(sk,tmsEl)}}
+let dragT=0;
+sk.addEventListener('pointerdown',e=>{e.stopPropagation();clearTimeout(ovT);drag=true;sk.classList.add('drag');try{sk.setPointerCapture(e.pointerId)}catch(_){}dragT=tAt(e);paint(dragT);e.preventDefault()});
+sk.addEventListener('pointermove',e=>{if(!drag)return;dragT=tAt(e);paint(dragT)});
+const endDrag=()=>{if(!drag)return;drag=false;sk.classList.remove('drag');seekTo(dragT);if($('obar').contains(sk))showOv()};
+sk.addEventListener('pointerup',endDrag);sk.addEventListener('pointercancel',endDrag);
+sk.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){seekTo(elapsed()+10);e.preventDefault()}if(e.key==='ArrowLeft'){seekTo(elapsed()-10);e.preventDefault()}});
+$('bNext').onclick=()=>go(cur+1);$('bPrev').onclick=()=>go(cur-1);
+function rotFit(){const m=stage.classList.contains('max');stage.classList.toggle('rot',m&&innerHeight>innerWidth);document.documentElement.classList.toggle('maxing',m)}
+addEventListener('resize',rotFit);
+function exitMax(){stage.classList.remove('max','rot');document.documentElement.classList.remove('maxing');placeSeek();document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('bBack').onclick=()=>{keepRes();stopT();vid.pause();exitMax();if(!recorded&&elapsed()>=TOT()*0.7){complete();return}nav(FROM)};
+function startPL(list,meta,from,t){PL=list;META=meta;FROM=from;recorded=false;paused=false;show('hraj');marks();applySound();if(t>0)seekTo(t);else go(0);keepRes()}
+// remember where the workout stopped
+let RES=null;try{RES=JSON.parse(localStorage.getItem('ch-res')||'null')}catch(e){}
+function keepRes(){if(!PL.length||done||recorded||(META&&META.lib))return;const t=elapsed();RES={list:PL,meta:META,from:FROM,t:Math.max(0,t-3),at:Date.now()};try{localStorage.setItem('ch-res',JSON.stringify(RES))}catch(e){}}
+function dropRes(){RES=null;try{localStorage.removeItem('ch-res')}catch(e){}}
+setInterval(()=>{if(!$('vPlay').classList.contains('hide')&&!paused)keepRes()},4000);
+function resHtml(){if(!RES||Date.now()-RES.at>3*864e5)return '';const T=RES.list.reduce((a,x)=>a+x.d,0);
+ return `<div class="resume"><div class="x"><b>Rozcvičený tréning</b><br>Zastavil si sa v čase ${fmt(RES.t)} z ${fmt(T)}.</div><button class="btn" data-res="go">Pokračovať</button><button class="lnk" data-res="no">Zahodiť</button></div>`}
+function resBind(id){const el=$(id);el.innerHTML=resHtml();el.onclick=e=>{const b=e.target.closest('[data-res]');if(!b)return;
+ if(b.dataset.res==='go'){const r=RES;startPL(r.list,r.meta,r.from,r.t)}else{dropRes();el.innerHTML='';if(id==='resH')home()}}}
+$('bGo').onclick=()=>startPL(build(),null,'cvicenie');
+
+// ---------- profile, plan and progress (kept in this browser)
+let P={prof:null,next:0,cycle:0,log:[],sound:true};
+try{Object.assign(P,JSON.parse(localStorage.getItem('ch2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('ch2',JSON.stringify(P))}catch(e){}};
+const AL=Object.fromEntries(AREAS.map(a=>[a[0],a[1]]));
+const N=()=>P.prof?P.prof.days*4:0;
+function spec(s){const pr=P.prof,w=Math.floor(s/pr.days),f=[0.75,0.9,1,1.15][w]*[0.85,1,1.1][pr.level]*(1+0.1*P.cycle);
+ const ver=pr.ver==='auto'?(w===0&&P.cycle===0?0:1):+pr.ver;return{s,w,t:s%pr.days,ver,list:compose(pr.areas,pr.time*60*f,ver,s+P.cycle*7,noPos())}}
+const mins=l=>Math.max(1,Math.round(l.reduce((a,x)=>a+x.d,0)/60));
+const nEx=l=>l.filter(x=>!x.tr).length;
+const tyz=n=>n===1?'týždeň':n>1&&n<5?'týždne':'týždňov';
+const cvk=n=>n===1?'cvik':n<5?'cviky':'cvikov';
+function wk(t){const d=new Date(t);d.setHours(0,0,0,0);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d.getTime()}
+function streak(){const tgt=P.prof?P.prof.days:2,c={};P.log.forEach(l=>{const k=wk(l.t);c[k]=(c[k]||0)+1});let w=wk(Date.now()),n=0;
+ if((c[w]||0)>=tgt)n++;w-=7*864e5;while((c[w]||0)>=tgt){n++;w-=7*864e5}return n}
+function thisWeek(){const w=wk(Date.now());return P.log.filter(l=>wk(l.t)===w).length}
+function weekDots(){const w=wk(Date.now()),days=['Po','Ut','St','Št','Pi','So','Ne'],td=(new Date().getDay()+6)%7;
+ return '<div class="week">'+days.map((d,i)=>{const a=w+i*864e5,b=a+864e5,on=P.log.some(l=>l.t>=a&&l.t<b);return `<div>${d}<i class="${on?'on':''}${i===td&&!on?' td':''}"></i></div>`}).join('')+'</div>'}
+function statsHtml(){const tot=P.log.length,m=Math.round(P.log.reduce((a,l)=>a+l.sec,0)/60);
+ return `<div class="stats"><div class="stat"><b>${thisWeek()}${P.prof?' / '+P.prof.days:''}</b><span>tento týždeň</span></div><div class="stat"><b>${streak()}</b><span>${tyz(streak())} v rade</span></div><div class="stat"><b>${tot}</b><span>tréningov spolu</span></div><div class="stat"><b>${m}</b><span>minút spolu</span></div></div>`}
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+// one plan workout per day: after finishing one, the next unlocks tomorrow
+function lockedToday(){return !!(P.prof&&P.next>0&&P.doneDay===dayKey())}
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>';
+function replayToday(from){const i=P.next-1;startPL(spec(i).list,{sid:i,again:1},from)}
+function intro(){const el=$('intro');let a;const pr=P.prof;
+ if(!pr)a=`<div class="card hero"><span class="k">Môj plán</span><h2>Vytvorím ti tréningový plán na 4 týždne</h2><p>Odpovieš na 6 krátkych otázok a plán ti prispôsobím. Každý týždeň bude o kúsok náročnejší.</p><div class="row2"><button class="btn" id="iQuiz">Zostaviť plán</button></div></div>`;
+ else if(P.next>=N())a=`<div class="card hero"><span class="k">Môj plán</span><h2>Program je dokončený</h2><p>Môžeš pokračovať ďalším kolom. Bude o kúsok náročnejšie.</p><div class="row2"><button class="btn" id="iPlan">Otvoriť môj plán</button></div></div>`;
+ else if(lockedToday())a=`<div class="card hero"><span class="k">Môj plán</span><h2>Dnes máš odcvičené</h2><p>Ďalší tréning sa odomkne zajtra. Dnešný si môžeš zopakovať, koľkokrát chceš.</p><div class="row2"><button class="btn" id="iAgain">Zopakovať dnešný tréning</button><a href="#domov" id="iPlan">Celý plán</a></div></div>`;
+ else{const sp=spec(P.next),l=sp.list,rp=RES&&RES.meta&&RES.meta.sid===P.next;
+  a=`<div class="card hero"><span class="k">Môj plán · týždeň ${sp.w+1} z 4 · tréning ${sp.t+1} z ${pr.days}</span><h2>Dnešný tréning</h2><div class="meta"><span>≈ ${mins(l)} min</span><span>${nEx(l)} ${cvk(nEx(l))}</span></div>
+  <div class="row2"><button class="btn" id="iGo">${rp?'Pokračovať v tréningu':'Spustiť tréning'}</button><a href="#domov" id="iPlan">Celý plán</a></div></div>`}
+ el.innerHTML=`<div class="ihi"><h1>Ahoj!</h1><p>Čo si dnes zacvičíš?</p></div><div class="ic">${a}
+  <div class="card ow"><span class="k" style="color:var(--or);font-size:14px;font-weight:600">Vlastné cvičenie</span><h2>Poskladaj si tréning sám</h2><p class="sub" style="margin:0">Vyber, čo chceš posilniť a koľko máš času.</p><button class="btn ghost" id="iOwn">Poskladať tréning</button></div></div>`;
+ const g=id=>$(id);
+ if(g('iQuiz'))g('iQuiz').onclick=()=>nav('dotaznik');
+ if(g('iPlan'))g('iPlan').onclick=e=>{e.preventDefault();nav('domov')};
+ if(g('iGo')){if(RES&&RES.meta&&RES.meta.sid===P.next)$('resI').innerHTML='';g('iGo').onclick=()=>{if(RES&&RES.meta&&RES.meta.sid===P.next){startPL(RES.list,RES.meta,RES.from,RES.t);return}const sp=spec(P.next);startPL(sp.list,{sid:P.next},'uvod')}}
+ if(g('iAgain'))g('iAgain').onclick=()=>replayToday('uvod');
+ g('iOwn').onclick=()=>nav('cvicenie')}
+function home(){const el=$('home');
+ if(!P.prof){el.innerHTML=`<div class="today"><div class="card hero"><span class="k">Cvičenie na mieru</span><h1>Vytvorím ti tréningový plán na 4 týždne</h1><p style="margin:0">Odpovieš na 6 krátkych otázok a plán ti prispôsobím. Každý týždeň bude o kúsok náročnejší.</p><button class="btn" id="hQuiz">Začať</button></div>
+  <div class="card"><h2>Alebo si cvičenie poskladaj sám</h2><p class="sub">Vyber oblasť a čas, cviky sa zoradia samy.</p><a class="btn ghost" href="#cvicenie" style="display:inline-block;text-decoration:none">Vlastné cvičenie</a></div></div>`;
+  $('hQuiz').onclick=()=>nav('dotaznik');return}
+ const n=N(),pr=P.prof;let hero;
+ if(P.next>=n){const lk=lockedToday();hero=`<div class="card hero"><span class="k">Program je dokončený</span><h1>Výborne, všetky ${n} tréningy máš za sebou!</h1><p style="margin:0">Môžeš pokračovať ďalším kolom. Bude o kúsok náročnejšie.${lk?' Začať ho môžeš od zajtra.':''}</p>${lk?'<button class="btn" id="hAgain">Zopakovať dnešný tréning</button>':'<button class="btn" id="hNext">Začať ďalšie kolo</button>'}</div>`}
+ else if(lockedToday()){const sp=spec(P.next-1);hero=`<div class="card hero"><span class="k">Týždeň ${sp.w+1} z 4 · tréning ${sp.t+1} z ${pr.days}</span><h1>Dnes máš odcvičené</h1><p style="margin:0">Ďalší tréning sa odomkne zajtra. Dnešný si môžeš zopakovať, koľkokrát chceš.</p><button class="btn" id="hAgain">Zopakovať dnešný tréning</button></div>`}
+ else{const sp=spec(P.next),l=sp.list,names=l.filter(x=>!x.tr).map(x=>x.n);
+  hero=`<div class="card hero"><span class="k">Týždeň ${sp.w+1} z 4 · tréning ${sp.t+1} z ${pr.days}</span><h1>Dnešný tréning</h1>
+  <div class="meta"><span>≈ ${mins(l)} min</span><span>${nEx(l)} ${cvk(nEx(l))}</span><span>${sp.ver?'bez vysvetlenia':'s vysvetlením'}</span></div>
+  <ul>${names.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}${names.length>4?`<li>a ďalšie (${names.length-4})</li>`:''}</ul><button class="btn" id="hGo">Spustiť tréning</button></div>`}
+ const lk=lockedToday();const plan=Array.from({length:n},(_,i)=>{const w=Math.floor(i/pr.days),t=i%pr.days,ok=i<P.next,nx=i===P.next&&!lk,lock=!ok&&!nx;
+  return `<li class="${ok?'ok':nx?'nx':'lk'}"><b>Týždeň ${w+1} · tréning ${t+1}</b><span class="st">${ok?CHECK+'Hotovo':nx?'Dnes na rade':LOCK+(i===P.next?'Odomkne sa zajtra':'≈ '+mins(spec(i).list)+' min')}</span></li>`}).join('');
+ el.innerHTML=`<div class="today">${hero}<div class="card"><h2>Tvoj pokrok</h2>${statsHtml()}${weekDots()}</div></div>
+  <div class="card" style="margin-top:22px"><h2>Tvoj plán · ${pr.areas.map(a=>AL[a]).join(', ')}</h2><ol class="plan">${plan}</ol>
+  <div class="row" style="margin-top:10px"><button class="lnk" id="hRedo">Zmeniť odpovede</button><button class="lnk" id="hSnd"></button><button class="lnk" id="hReset">Začať odznova</button></div></div>`;
+ if($('hGo')){const rp=RES&&RES.meta&&RES.meta.sid===P.next;if(rp){$('hGo').textContent='Pokračovať v tréningu';$('resH').innerHTML=''}
+  $('hGo').onclick=()=>{if(RES&&RES.meta&&RES.meta.sid===P.next){startPL(RES.list,RES.meta,RES.from,RES.t);return}const sp=spec(P.next);startPL(sp.list,{sid:P.next},'domov')}}
+ if($('hNext'))$('hNext').onclick=()=>{P.cycle++;P.next=0;save();home()};
+ if($('hAgain'))$('hAgain').onclick=()=>replayToday('domov');
+ $('hRedo').onclick=()=>nav('dotaznik');
+ $('hSnd').onclick=()=>{P.sound=!P.sound;save();applySound()};applySound();
+ $('hReset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Naozaj? Zmaže sa plán aj história. Ťukni znova';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Začať odznova'}},5000);return}
+  try{['ch2','ch-st','ch-res'].forEach(k=>localStorage.removeItem(k))}catch(x){}location.replace(location.pathname+location.search+'#uvod');location.reload()}}
+function applySound(){vid.muted=!P.sound;const t=P.sound?'Zvuk videa: zapnutý':'Zvuk videa: vypnutý (hrá tvoja hudba)';['bSnd','hSnd'].forEach(i=>{if($(i))$(i).textContent=t})}
+$('bSnd').onclick=()=>{P.sound=!P.sound;save();applySound()};
+function complete(){if(recorded)return;recorded=true;dropRes();const sec=Math.round(Math.min(elapsed(),TOT())),n=nEx(PL);
+ if(!META||!META.lib){P.log.push({t:Date.now(),sec,n,sid:META?META.sid:null});if(META&&META.sid===P.next){P.next++;P.doneDay=dayKey()}save()}
+ exitMax();vid.pause();
+ const inPlan=META&&META.sid!=null;
+ $('donev').innerHTML=`<div class="card"><div class="done-h"><div class="ck">✓</div><h1>Výborne, tréning je hotový!</h1><p class="sub" style="margin:0">Daj si pohár vody a chvíľu oddychuj.</p></div>
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:22px"><div class="stat"><b>${fmt(sec)}</b><span>čas cvičenia</span></div><div class="stat"><b>${n}</b><span>${cvk(n)}</span></div><div class="stat"><b>${thisWeek()}${P.prof?' / '+P.prof.days:''}</b><span>tento týždeň</span></div><div class="stat"><b>${streak()}</b><span>${tyz(streak())} v rade</span></div></div>
+  ${weekDots()}${inPlan?`<p class="sub" style="margin:18px 0 0;text-align:center">V pláne máš hotových ${Math.min(P.next,N())} z ${N()} tréningov.${P.next<N()?' Ďalší sa ti odomkne zajtra.':''}</p>`:''}
+  <div class="row" style="justify-content:center;margin-top:20px"><button class="btn" id="dHome">Späť na môj plán</button></div></div>`;
+ show('hotovo');$('dHome').onclick=()=>nav('domov')}
+// quiz
+let qa=null,qi=0;
+const Q=[
+ {k:'areas',multi:1,t:'Čo chceš posilniť alebo čo ťa trápi?',h:'Môžeš vybrať viac možností.',o:AREAS.map(a=>[a[0],a[0]==='vsetko'?'Celkové posilnenie':a[1]])},
+ {k:'noPos',multi:1,all:'nic',t:'V ktorej polohe nemôžeš cvičiť?',h:'Môžeš vybrať viac možností. Tieto polohy z tréningov vynechám.',o:[['brucho','Nemôžem cvičiť v ľahu na bruchu'],['chrbat','Nemôžem cvičiť v ľahu na chrbte'],['sed','Nemôžem cvičiť v sede'],['kolena','Nemôžem cvičiť na kolenách'],['nic','Môžem cvičiť všetko']]},
+ {k:'level',t:'Ako často teraz cvičíš?',o:[[0,'Necvičím alebo len málo'],[1,'Občas si zacvičím'],[2,'Cvičím pravidelne']]},
+ {k:'days',t:'Koľkokrát týždenne chceš cvičiť?',o:[[2,'2× týždenne'],[3,'3× týždenne','Odporúčam'],[4,'4× týždenne']]},
+ {k:'time',t:'Koľko času máš na jeden tréning?',o:[[10,'10 minút'],[15,'15 minút'],[20,'20 minút'],[30,'30 minút']]},
+ {k:'ver',t:'Ako chceš cvičenia?',o:[['auto','Prvý týždeň cvičenia s vysvetlením, potom bez nich','Odporúčam'],[0,'Vždy s vysvetlením'],[1,'Vždy bez vysvetlenia']]}];
+function quiz(){if(!qa){qa=P.prof?JSON.parse(JSON.stringify(P.prof)):{areas:[],noPos:[],level:1,days:3,time:15,ver:'auto'};if(!qa.noPos)qa.noPos=[];qi=0}
+ const q=Q[qi],last=qi===Q.length-1,val=qa[q.k];
+ const sel=v=>q.multi?val.includes(v):String(val)===String(v);
+ $('quiz').innerHTML=`<div class="qstep">Otázka ${qi+1} z ${Q.length}</div><div class="qbar"><i style="width:${(qi+1)/Q.length*100}%"></i></div>
+  <h1>${esc(q.t)}</h1>${q.h?`<p class="sub" style="margin:0">${esc(q.h)}</p>`:''}
+  <div class="opts">${q.o.map(([v,t,h])=>`<button class="opt" data-v="${v}" aria-pressed="${sel(v)}">${esc(t)}${h?`<small>${esc(h)}</small>`:''}</button>`).join('')}</div>
+  ${last?'<p class="warn">Ak máš akútnu alebo silnú bolesť, najprv sa poraď s fyzioterapeutom.</p>':''}
+  <div class="row"><button class="btn ghost" id="qB">${qi?'Späť':'Zrušiť'}</button><button class="btn" id="qN" ${q.multi&&!(val||[]).length?'disabled':''}>${last?'Zostaviť môj plán':'Ďalej'}</button></div>`;
+ $('quiz').querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;let v=b.dataset.v;v=isNaN(v)?v:+v;
+  if(q.multi){const all=q.all||'vsetko';let a=qa[q.k];if(v===all)a=a.includes(all)?[]:[all];else{a=a.filter(x=>x!==all);a=a.includes(v)?a.filter(x=>x!==v):a.concat(v)}qa[q.k]=a}else qa[q.k]=v;quiz()};
+ $('qB').onclick=()=>{if(qi){qi--;quiz()}else{qa=null;nav('domov')}};
+ $('qN').onclick=()=>{if(!last){qi++;quiz();window.scrollTo(0,0);return}P.prof=qa;P.next=0;P.cycle=0;save();qa=null;nav('domov')}}
+
+// library
+let lf={a:'vsetko',p:'all'};
+function lib(){chipsL();const L=EX.filter(e=>(lf.a==='vsetko'||e.areas.includes(lf.a))&&(lf.p==='all'||e.pos===+lf.p));
+ $('lib').innerHTML=L.length?L.map(e=>`<div class="ex"><div class="h"><span class="no">${e.id}</span><span class="nm">${esc(e.n)}</span></div><div class="gl">${esc(e.g)}</div><div class="ft"><span class="tag p">${esc(PNAME[e.pos])}</span><span class="tag">${fmt(e.d[0])}</span><button class="play" data-id="${e.id}">Prehrať ▶</button></div></div>`).join(''):'<div class="empty">Žiadne cviky pre tento výber.</div>'}
+function chipsL(){const mk=(el,list,k)=>{el.innerHTML=list.map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${String(lf[k])===String(v)}">${esc(t)}</button>`).join('');el.onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;lf[k]=b.dataset.v;lib()}};
+ mk($('lArea'),AREAS.map(a=>[a[0],a[0]==='vsetko'?'Všetky':a[1]]),'a');mk($('lPos'),[['all','Všetky polohy'],[0,PNAME[0]],[1,PNAME[1]],[2,PNAME[2]]],'p')}
+$('lib').onclick=ev=>{const b=ev.target.closest('.play');if(!b)return;const e=EX.find(x=>x.id===+b.dataset.id);const v=HAVE.has(e.id+'b')&&!HAVE.has(String(e.id))?1:0;
+ startPL([{k:key(e,v),n:e.n,g:e.g,d:dur(e,v),id:e.id,p:PNAME[e.pos]}],{lib:1},'kniznica')};
+lib();
+
+function show(v){const M={uvod:'vIntro',domov:'vHome',dotaznik:'vQuiz',hotovo:'vDone',cvicenie:'vBuild',hraj:'vPlay',kniznica:'vLib'};
+ Object.entries(M).forEach(([k,id])=>$(id).classList.toggle('hide',k!==v));
+ const nav=v==='uvod'?'':v==='kniznica'?'n2':v==='cvicenie'?'n1':v==='hraj'?(FROM==='cvicenie'?'n1':FROM==='domov'?'n0':''):'n0';['n0','n1'].forEach(n=>$(n).classList.toggle('on',n===nav));
+ if(v!=='hraj'){if(!$('vPlay').classList.contains('hide'))keepRes();stopT();vid.pause();exitMax()}if(v==='domov')resBind('resH');if(v==='uvod'){resBind('resI');intro()}if(v==='cvicenie'){resBind('resB');plan()}if(v==='cvicenie')plan();if(v==='domov')home();if(v==='dotaznik')quiz();window.scrollTo(0,0)}
+function nav(v){if(location.hash==='#'+v)show(v);else location.hash=v}
+const route=()=>{const h=location.hash.slice(1);if(h==='hraj'||h==='hotovo')return;if(document.getElementById('vPlay').classList.contains('hide')||['uvod','domov','cvicenie','kniznica','dotaznik'].includes(h)){if(h!=='dotaznik')qa=null;show(['domov','cvicenie','kniznica','dotaznik'].includes(h)?h:'uvod')}};
+// splash: big logo in the middle for a moment, then it flies to its place in the header
+function splash(){if(matchMedia('(prefers-reduced-motion: reduce)').matches){const o=$('splash');if(o)o.remove();return}
+ let sp=$('splash');if(!sp){sp=document.createElement('div');sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<img src="logo.png" alt="">';document.body.prepend(sp)}
+ const im=sp.querySelector('img'),hd=document.querySelector('header img');
+ document.body.classList.add('splashing');
+ let flown=0;const fly=()=>{if(flown)return;flown=1;sp.classList.add('away');void im.offsetWidth;const a=im.getBoundingClientRect(),b=hd.getBoundingClientRect();
+  im.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`;
+  setTimeout(done,1700)};
+ const done=()=>{if(!sp.isConnected)return;document.body.classList.remove('splashing');sp.remove()};
+ const start=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>sp.classList.add('fade')));setTimeout(fly,400)};
+ if(im.complete&&im.naturalWidth)start();else{im.onload=start;im.onerror=done}
+ sp.onclick=fly}
+splash();
+// the app always opens on the welcome page
+if(location.hash!=='#uvod')history.replaceState(null,'','#uvod');
+addEventListener('hashchange',route);route();
+document.querySelector('header').addEventListener('click',e=>{const l=e.target.closest('a[href^="#"]');if(!l)return;e.preventDefault();if(l.id==='nLogo'&&!$('vIntro').classList.contains('hide')){window.scrollTo(0,0);splash();return}nav(l.getAttribute('href').slice(1))});
+addEventListener('pagehide',()=>{if(!$('vPlay').classList.contains('hide'))keepRes()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('vPlay').classList.contains('hide'))keepRes()});
+}
+</script>
+</body>
+</html>
