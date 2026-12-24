@@ -252,7 +252,7 @@ function noPos(){try{return (P.prof&&P.prof.noPos||[]).flatMap(k=>NOPOS[k]||[])}
 // shortest chain of recorded transitions between two positions, avoiding excluded ones
 function trPath(a,b,ex){const q=[[a]],seen=new Set([a]);while(q.length){const r=q.shift(),x=r[r.length-1];if(x===b)return r.slice(1).map((y,i)=>r[i]+'-'+y);
  Object.keys(TR).forEach(k=>{const [f,t]=k.split('-').map(Number);if(f===x&&!seen.has(t)&&(t===b||!ex.includes(t))){seen.add(t);q.push(r.concat(t))}})}return null}
-const TR={'0-1':['P1','Prechod zo stoja na dlane a kolená',11],'1-2':['P2','Prechod do ľahu na bruchu',7],'2-1':['P3','Prechod z ľahu na kolená a dlane',7],'0-3':['P4','Prechod zo stoja do sedu na pätách',11],'1-4':['P5','Prechod z kolien a dlaní do sedu',8],'4-1':['P6','Prechod zo sedu na kolená a dlane',6],'3-1':['P7','Prechod zo sedu na pätách na kolená a dlane',7]};
+const TR={'0-1':['P1','Prechod zo stoja na dlane a kolená',11],'1-2':['P2','Prechod do ľahu na bruchu',7],'2-1':['P3','Prechod z ľahu na kolená a dlane',7],'0-3':['P4','Prechod zo stoja do sedu na pätách',11],'1-4':['P5','Prechod z kolien a dlaní do sedu',7],'4-1':['P6','Prechod zo sedu na kolená a dlane',6],'3-1':['P7','Prechod zo sedu na pätách na kolená a dlane',7]};
 // prone exercises also train the lower back, except these ids
 const KRIZE_NIE=[];
 const HAVE=new Set(["P1", "P2", "P3", "P4", "P5", "P6", "P7"]);
